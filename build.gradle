@@ -1,0 +1,110 @@
+allprojects {
+	apply plugin: 'java'
+    apply plugin: 'io.spring.dependency-management'
+    apply plugin: 'org.springframework.boot'
+
+    sourceCompatibility = '17'
+    targetCompatibility = '17'
+
+    repositories {
+        mavenCentral()
+    }
+
+    dependencies {
+        implementation 'org.apache.logging.log4j:log4j-core:2.21.1'
+        implementation 'com.vlkan.log4j2:log4j2-logstash-layout:1.0.5'
+
+
+        testImplementation 'org.junit.jupiter:junit-jupiter-api:5.5.2'
+        testImplementation 'org.mockito:mockito-core:3.3.3'
+        testImplementation 'org.junit.jupiter:junit-jupiter-engine:5.5.2'
+    }
+
+    test {
+        useJUnitPlatform()
+
+        testLogging {
+            events "passed", "skipped", "failed"
+        }
+    }
+
+    tasks.register('view_paths') {
+        doLast {
+            println project.name
+            println "------------------"
+            println "Main: ${sourceSets.main.java.srcDirs}"
+            println "   Resources: ${sourceSets.main.resources.srcDirs}"
+            println "Tests: ${sourceSets.test.java.srcDirs}"
+            println "   Resources: ${sourceSets.test.resources.srcDirs}"
+        }
+    }
+}
+
+subprojects {
+    group = "com.platform.${rootProject.name}"
+
+    sourceSets {
+        main {
+            java { srcDirs = ['main'] }
+            resources { srcDirs = ['main/resources'] }
+        }
+
+        test {
+            java { srcDirs = ['test'] }
+            resources { srcDirs = ['test/resources'] }
+        }
+    }
+
+    dependencies {
+        implementation 'org.springframework.boot:spring-boot-starter-web:3.1.5'
+        testImplementation 'org.springframework.boot:spring-boot-starter-test:3.1.5'
+    }
+
+    bootJar {
+        enabled = false
+    }
+
+    jar {
+        enabled = true
+    }
+}
+
+buildscript {
+    repositories {
+        mavenCentral()
+    }
+
+    dependencies {
+        classpath("org.springframework.boot:spring-boot-gradle-plugin:3.1.5")
+    }
+}
+sourceSets {
+    main {
+        java {srcDirs = ['apps/main']}
+        resources { srcDirs = ['apps/main/resources']}
+    }
+
+    test {
+        java { srcDirs = ['apps/test'] }
+        resources {srcDirs = ['apps/test/resources']}
+    }
+}
+
+apply plugin: 'application'
+
+bootJar {
+    archiveBaseName.set('plataforma-educativa-ddd')
+    archiveVersion.set('0.0.1')
+}
+
+mainClassName = 'com.platform.apps.Starter'
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-web:3.1.5'
+
+    implementation project(":shared")
+    implementation project(":backoffice")
+    implementation project(":mooc")
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-test:3.1.5'
+}
